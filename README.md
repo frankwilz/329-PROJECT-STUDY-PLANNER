@@ -21,7 +21,8 @@ python -m pip install -r requirements-dev.txt
 python main.py demo
 ```
 
-Open `output/demo/report.html` for a readable comparison. The command also writes
+Open `output/demo/report.html` to jump between student scenarios, compare actions,
+and download calendar events. The command also writes
 JSON results, a text report, a persistent local calendar, and an importable `.ics`
 file for each student. On macOS: `open output/demo/report.html`.
 

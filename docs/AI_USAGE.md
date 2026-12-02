@@ -13,3 +13,6 @@ including this disclosure.
 Codex ran the offline demonstrations and the automated test suite. The Google
 Calendar tests used mocked responses. The probability estimates and simulation
 results come from the model’s assumptions and synthetic student profiles.
+
+Frank supplied the campus photo used in the HTML report. Codex redesigned the
+report layout and added scenario navigation and calendar download links.

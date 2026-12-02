@@ -1,37 +1,311 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1"><title>Bayesian Study Planner</title>
-    <style>
-    :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f4f2ed;color:#1f2935;
-    font:16px/1.6 system-ui,sans-serif}header{background:#173c44;color:#fff;padding:48px max(24px,calc((100vw - 1100px)/2))}
-    header p{max-width:680px;color:#d3e8e4}h1{font-size:clamp(30px,4vw,48px);line-height:1.15;margin:12px 0}
-    main{max-width:1150px;margin:32px auto;padding:0 24px}article{background:#fff;border:1px solid #deded8;
-    padding:28px;border-radius:16px;margin-bottom:24px;box-shadow:0 5px 20px #182d3410}
-    h2{font-size:27px;margin:8px 0 16px}h3{font-size:15px;margin:22px 0 0}.eyebrow{font-size:12px;
-    font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#52747a}.decision{display:inline-block;
-    border-radius:7px;padding:7px 14px;font-weight:700}.intense{color:#8e3a25;background:#fff0e8}
-    .light{color:#235084;background:#e9f2ff}.rest{color:#22634a;background:#e7f5ec}table{width:100%;
-    border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:12px;border-bottom:1px solid #e8e9e6}
-    th{color:#68747b;font-size:12px;text-transform:uppercase}.selected{background:#f0f7f4;font-weight:650}
-    .table-wrap{overflow:auto}.evidence{font-size:12px;color:#647078}ul{padding:0;list-style:none}
-    li{padding:7px 0;border-bottom:1px solid #f0f0eb}li span{float:right;color:#647078}
-    footer{padding:24px 0 40px;color:#647078;font-size:13px}.formula{padding:14px 20px;background:#e8eeeb;
-    border-radius:8px;font-family:monospace}@media print{header{padding:20px;background:white;color:black}
-    header p{color:#333}article{break-inside:avoid;box-shadow:none}body{background:white}}
-    </style></head><body><header><div class="eyebrow" style="color:#b2d4ce">CPSC 329 · Decision systems</div>
-    <h1>A study plan with a reason.</h1><p>Ten Bayesian variables. Three possible actions.
-    Each recommendation balances predicted exam success, student stress, and time.</p></header><main>
-    <p class="formula">U = 100 × pass − stress_weight × stress_cost − 1.2 × study_hours</p>
-    <article>
-          <div class="eyebrow">CPSC 329 / 14 days to exam</div>
-          <h2>Advanced student</h2>
-          <div class="decision rest">Rest day · 0 hours</div>
-          <p>Rest day has the highest expected utility among actions that fit today (86.53).</p>
-          <div class="table-wrap"><table><thead><tr><th>Action</th><th>Time</th><th>Pass</th>
-          <th>High stress</th><th>Utility</th><th>Fits</th></tr></thead><tbody><tr class="selected"><td>Rest day ✓</td><td>0h</td><td>89.8%</td><td>2.7%</td><td>86.53</td><td>Yes</td></tr><tr class=""><td>Light review</td><td>1h</td><td>87.5%</td><td>27.7%</td><td>73.30</td><td>Yes</td></tr><tr class=""><td>Intensive study</td><td>5h</td><td>81.2%</td><td>88.1%</td><td>49.59</td><td>Yes</td></tr></tbody></table></div>
-          <p class="evidence">Difficulty1: easy · Difficulty2: easy · Difficulty3: easy · Mastery: high · StressNow: high · DaysRemaining: plenty · stress weight: 1.0</p>
-          <h3>Calendar decision</h3><p>2026-12-02</p>
-          <ul><li>Recovery day. No study block; personal commitments stay in place.</li></ul>
-        </article><footer>Exact inference: pgmpy VariableElimination.
-    Probabilities come from handcrafted CPTs for a course demonstration.
-    These are one-day decisions; update the evidence and replan as the student changes.</footer>
-    </main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayesian Study Planner</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #172d3e;
+  --muted: #4c6070;
+  --paper: #f3f5f2;
+  --line: #dce4e4;
+  --focus: #1e6b93;
+  font: 16px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.container { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+
+.hero {
+  color: white;
+  background-color: #16354a;
+  background-image: linear-gradient(90deg, #0c2234f5, #102d43b8 43%, #102d430c 83%), var(--campus-photo);
+  background-position: center, center 58%;
+  background-size: cover;
+}
+.hero-inner { padding: clamp(60px, 10vw, 122px) 0 clamp(64px, 9vw, 108px); }
+.hero-label {
+  color: #e1eff2;
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 14px 0 18px;
+  font-size: clamp(2.8rem, 7.4vw, 5.5rem);
+  font-weight: 760;
+  letter-spacing: -.058em;
+  line-height: .98;
+}
+.hero-intro { max-width: 400px; color: #f5f8fa; font-size: 1.06rem; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hero-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: white;
+  color: #173449;
+  font-weight: 680;
+  text-decoration: none;
+}
+.hero-link.secondary { background: #10283fc4; color: white; border-color: #ffffffae; }
+.hero-link:hover { background-color: #e0eef5; color: #172d3e; }
+.hero-link:focus-visible { outline-color: white; }
+
+main.container { padding-top: 32px; }
+section, .plan-card { scroll-margin-top: 16px; }
+h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.035em; }
+.section-note { margin: -5px 0 18px; color: var(--muted); }
+.scenario-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.intense { --tint: #ffefe4; --accent: #8a3b21; }
+.light { --tint: #e9f2fc; --accent: #1e527d; }
+.rest { --tint: #e7f3ea; --accent: #235d44; }
+.scenario-link {
+  display: grid;
+  gap: 4px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: white;
+  text-decoration: none;
+}
+.scenario-link:hover { background: var(--tint); }
+.scenario-link span { color: var(--accent); font-size: .86rem; }
+.comparison-section { margin-top: 40px; }
+
+.plan-card {
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 12px #172d3e09;
+}
+.plan-card:target { outline: 2px solid var(--focus); }
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 20px 22px 13px;
+}
+.course { font-size: .81rem; color: var(--muted); }
+h3 { margin: 2px 0 0; font-size: clamp(1.24rem, 4vw, 1.65rem); letter-spacing: -.025em; }
+.deadline {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #edf2f4;
+  color: #304c5d;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.plan-body {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr);
+  gap: 20px;
+  padding: 0 22px 20px;
+}
+.recommendation { padding: 17px; border-radius: 8px; background: var(--tint); color: var(--accent); }
+.field-label { font-weight: 680; font-size: .82rem; }
+.action-name { font-size: clamp(1.48rem, 4.5vw, 2rem); font-weight: 740; letter-spacing: -.035em; }
+.schedule { margin-top: 8px; font-weight: 700; }
+.schedule-note, .calendar-status { font-size: .85rem; }
+.calendar-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: .85rem;
+  font-weight: 680;
+  text-underline-offset: 3px;
+}
+.calendar-status { display: block; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.metrics div { padding: 10px; background: #f2f5f5; border-radius: 7px; }
+.metrics dt { font-size: .78rem; color: var(--muted); }
+.metrics dd { margin: 0; font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 720; font-variant-numeric: tabular-nums; }
+h4 { margin: 14px 0 3px; font-size: .88rem; }
+.topics { margin: 0; padding: 0; list-style: none; }
+.topics li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: .86rem;
+}
+.topics li + li { border-top: 1px solid #e7ecee; }
+.topics small { display: inline-block; margin-left: 3px; color: var(--muted); }
+.topics strong { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+.plan-card details { border-top: 1px solid var(--line); }
+summary {
+  padding: 12px 22px;
+  cursor: pointer;
+  color: #214a65;
+  font-size: .9rem;
+  font-weight: 700;
+}
+summary:focus-visible { outline-offset: -4px; }
+summary:hover { background: #f2f6f8; }
+.comparison-body { padding: 0 22px 18px; font-size: .89rem; }
+.inputs { margin: 5px 0 10px; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 535px; border-collapse: collapse; text-align: left; font-size: .84rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+thead th { color: var(--muted); font-size: .79rem; }
+.selected { background: #eef5f7; }
+.row-pick {
+  display: inline-block;
+  margin-left: 6px;
+  color: #23546c;
+  font-size: .72rem;
+  font-weight: 650;
+}
+footer { margin: 28px 0 0; padding-bottom: 28px; color: var(--muted); font-size: .83rem; }
+footer details { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+footer summary { padding-left: 0; }
+footer details p { max-width: 640px; padding-bottom: 12px; }
+
+@media (max-width: 670px) {
+  .container { width: calc(100% - 32px); }
+  .hero {
+    background-image: linear-gradient(90deg, #0c2234eb, #102d4385 67%, #102d4355), var(--campus-photo);
+    background-position: center, 57% center;
+  }
+  .scenario-nav { grid-template-columns: 1fr; gap: 8px; }
+  .scenario-link { grid-template-columns: 1fr auto; align-items: center; }
+  .plan-body { grid-template-columns: 1fr; gap: 14px; }
+  .plan-header, .plan-body, .comparison-body { padding-inline: 14px; }
+  .plan-card summary { padding-inline: 14px; }
+}
+
+@media print {
+  body { background: white; }
+  .container { width: 100%; }
+  .hero { color: var(--ink); background: white; }
+  .hero-inner { padding: 12px 0; }
+  .hero-label, .hero-intro { color: var(--muted); }
+  .hero-links, .scenario-nav, .calendar-link { display: none; }
+  h1 { font-size: 28pt; }
+  .plan-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+  <header class="hero" style="--campus-photo: url('../../../assets/campus-background.png')">
+    <div class="container hero-inner">
+      <p class="hero-label">CPSC 329 · Study plan</p>
+      <h1>Bayesian<br>Study Planner</h1>
+      <p class="hero-intro">See what to schedule today and how it compares with the other options.</p>
+      <div class="hero-links">
+        <a class="hero-link" href="#plans">View my plan <span aria-hidden="true">↓</span></a>
+
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <section id="plans" aria-labelledby="plans-title">
+      <h2 id="plans-title">Today's plan</h2>
+
+
+      <article class="plan-card" id="scenario-1" aria-labelledby="scenario-1-title">
+        <header class="plan-header">
+          <div>
+            <p class="course">CPSC 329 · Dec 16, 2026</p>
+            <h3 id="scenario-1-title">Advanced student</h3>
+          </div>
+          <span class="deadline">Exam in 14 days</span>
+        </header>
+        <div class="plan-body">
+          <div class="recommendation rest">
+            <p class="field-label">Recommended action</p>
+            <p class="action-name">Rest day</p>
+            <p class="schedule">All day · Dec 2, 2026</p>
+            <p class="schedule-note">No study session scheduled.</p>
+            <a class="calendar-link" href="study_plan.ics" download>Download calendar event <span aria-hidden="true">↓</span></a>
+
+          </div>
+          <div class="plan-details">
+            <dl class="metrics">
+              <div><dt>Pass chance</dt><dd>89.8%</dd></div>
+              <div><dt>High stress</dt><dd>2.7%</dd></div>
+              <div><dt>Expected utility</dt><dd>86.53</dd></div>
+            </dl>
+            <h4>Exam topics</h4>
+            <ul class="topics"><li><span>Bayesian networks <small>Easy</small></span></li><li><span>Search algorithms <small>Easy</small></span></li><li><span>Expected utility <small>Easy</small></span></li></ul>
+          </div>
+        </div>
+        <details open>
+          <summary id="scenario-1-compare">Compare all three actions</summary>
+          <div class="comparison-body">
+            <p>Rest day has the highest expected utility among actions that fit today (86.53).</p>
+            <p class="inputs">Current mastery: high · Current stress:
+              high · Stress weight: 1</p>
+
+        <div class="table-wrap" role="region" tabindex="0" aria-labelledby="scenario-1-compare">
+          <table>
+            <thead><tr><th scope="col">Action</th><th scope="col">Time</th>
+              <th scope="col">Pass chance</th><th scope="col">High stress</th>
+              <th scope="col">Utility</th><th scope="col">Fits today</th></tr></thead>
+            <tbody>
+            <tr class="selected">
+              <th scope="row">Rest day<span class="row-pick">Chosen</span></th>
+              <td>—</td><td>89.8%</td>
+              <td>2.7%</td>
+              <td>86.53</td><td>Yes</td>
+            </tr>
+            <tr class="">
+              <th scope="row">Light review</th>
+              <td>1 hr</td><td>87.5%</td>
+              <td>27.7%</td>
+              <td>73.30</td><td>Yes</td>
+            </tr>
+            <tr class="">
+              <th scope="row">Intensive study</th>
+              <td>5 hr</td><td>81.2%</td>
+              <td>88.1%</td>
+              <td>49.59</td><td>Yes</td>
+            </tr></tbody>
+          </table>
+        </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <footer>
+      <details>
+        <summary>How the planner scores actions</summary>
+        <p>The model estimates the chance of passing and the risk of high stress for each action.
+        Expected utility rewards exam success and subtracts the costs of stress and study time.
+        The planner picks the highest scoring action that fits today.</p>
+      </details>
+      <p>Probabilities are estimates from a handcrafted course model.</p>
+    </footer>
+  </main>
+</body>
+</html>

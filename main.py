@@ -120,7 +120,8 @@ def run_demo(args):
         "same_event_id": before["event"]["id"] == after["event"]["id"],
         "event_count": len(calendar.all_events()),
     }, indent=2) + "\n")
-    write_html(plans + difficulty_plans, output / "report.html")
+    write_html(plans, output / "report.html", comparison_plans=difficulty_plans,
+               calendar_links=[f"{name}/study_plan.ics" for name in offsets])
     (output / "scenarios.json").write_text(json.dumps(plans + difficulty_plans, indent=2) + "\n")
     lines = ["# Simulation results", "", f"Planning date: {args.date}. No Google account is used.", "",
              "| Scenario | Rest EU | Light EU | Intense EU | Choice |", "| --- | ---: | ---: | ---: | --- |"]

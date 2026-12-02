@@ -3,5 +3,5 @@
 *.md text eol=lf
 *.json text eol=lf
 *.csv text eol=lf
-# Physical ICS lines can end in a significant space before a folded continuation.
-*.ics text eol=crlf whitespace=-blank-at-eol
+# Preserve the CRLF line endings and significant spaces in calendar downloads.
+*.ics -text whitespace=cr-at-eol,-blank-at-eol
