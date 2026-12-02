@@ -106,6 +106,7 @@ python -m pytest -q              # Model, scheduling, exports, API adapter
 - [Project report](docs/REPORT.md): requirement mapping and design discussion.
 - [Demo walkthrough](docs/DEMO.md): a short presentation sequence.
 - [Lecture references](docs/REFERENCES.md): specific slide connections.
+- [AI usage disclosure](docs/AI_USAGE.md).
 - [Saved simulation results](docs/demo/results.md) and
   [HTML comparison](docs/demo/report.html).
 - [Full CPTs](docs/cpts/) and [sensitivity results](docs/sensitivity.csv).

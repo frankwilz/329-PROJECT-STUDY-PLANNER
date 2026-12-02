@@ -131,3 +131,6 @@ course requirements for acknowledging assistance, and perform that live demo.
 See [REFERENCES.md](REFERENCES.md) for the supplied lectures and official library
 documentation. Lecture definitions and inference notation were used as guidance;
 the project CPT values and utility weights are the model's explicit assumptions.
+
+The [AI usage disclosure](AI_USAGE.md) describes how Codex contributed to the
+initial implementation, testing, and documentation.
