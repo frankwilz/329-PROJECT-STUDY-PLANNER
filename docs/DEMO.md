@@ -1,44 +1,90 @@
-# Five-minute demonstration
+# CPSC 329 presentation walkthrough
 
-1. **Show the model.** Open `docs/MODEL.md`: ten variables, three concept
-   difficulties, two query variables, and hidden Preparedness. Explain the DAG
-   and identify the observed evidence. CPT numbers are handcrafted, not learned.
-2. **Run `python main.py demo`.** Open `output/demo/report.html`. Point out that
-   every action has a predicted pass probability, stress probability, and EU.
-   The struggling student gets five hours, balanced student gets one hour, and
-   advanced student gets rest.
-3. **Isolate concept difficulty.** Scroll to the final two report cards. All
-   inputs except the concept difficulties stay fixed. The chosen action changes
-   from light review to intensive study.
-4. **Explain one calculation.** Open `output/demo/balanced/plan.json`.
-   Each action has six outcomes. Multiply probability by utility and add them.
-   Light review's EU is 66.22, compared with 52.77 for rest and 61.00 for intense.
-5. **Show adaptation and constraints.** `output/demo/replanning.json` changes
-   intensive study to rest from updated observations. Only one event remains.
-   Run the command below to show that a lecture pushes review to 11:00.
-6. **Show the calendar.** Import an `.ics` file for an offline illustration, or
-   use the Google setup to read a real `Exam:` event, preview, and write a session.
-   Clearly distinguish local/mock demonstrations from the live API connection.
-7. **Show verification and sensitivity.** Run `python -m pytest -q` and
-   `python main.py sensitivity`. Increasing the stress weight can switch a
-   struggling student to rest. Explain why the numbers are assumptions.
+## Overview (5 points, about 45 seconds)
+
+> I'm Frank Williams, and my project is the Bayesian Study Planner. It decides
+> whether a student should schedule five hours of study, do a one-hour review,
+> or take a rest day. The decision uses the exam date, the difficulty of three
+> course concepts, and the student's current mastery and stress.
+
+Show the [network diagram](MODEL.md#directed-acyclic-graph). The ten-variable
+network uses handcrafted conditional probability tables. For each action,
+pgmpy computes the joint probability of passing the exam and the student's
+stress afterward. The planner weighs both outcomes and study time to get an
+expected utility score, then schedules the highest-scoring action that fits.
+
+## Progress (5 points, about 30 seconds)
+
+> The model, action scoring, conflict checks, calendar event creation, and
+> student simulations are complete and work together in the offline demo.
+> The Google Calendar integration is implemented and tested with mocked
+> responses. The remaining step is to verify a read and write with a live
+> Google account.
+
+The [project report](REPORT.md#requirement-mapping) maps the implementation to
+the one-person project requirements. The [Google Calendar setup guide](GOOGLE_CALENDAR.md)
+covers the live connection.
+
+## Feature demo (10 points, about 3 minutes)
+
+Show one complete feature first. The planner reads a student's profile and an
+exam from a calendar, compares three actions, and saves the best available
+session around an existing lecture.
+
+**1. Show the inputs.** Open [the balanced student profile](../examples/balanced.json)
+and [the sample calendar](../examples/calendar.json). Point to medium mastery
+and stress, one hard concept, an exam on December 7, and a lecture from 9 to
+11 a.m. on the simulated planning day, December 2.
+
+**2. Run the planner.** From the repository root with the Python environment
+activated, copy the sample calendar and schedule the session on that copy.
 
 ```bash
-python main.py plan --profile examples/balanced.json --calendar-file examples/calendar.json --date 2026-12-02
+mkdir -p output/rubric-demo
+cp examples/calendar.json output/rubric-demo/calendar.json
+python main.py plan --profile examples/balanced.json \
+  --calendar-file output/rubric-demo/calendar.json --exam-event exam329 \
+  --date 2026-12-02 --output output/rubric-demo --write
 ```
 
-Likely questions:
+**3. Show the output.** Open `output/rubric-demo/report.html` and point to
+**Light review**, **11:00 AM–12:00 PM**, and **Saved to calendar**. The event is
+also in `output/rubric-demo/calendar.json` and can be imported using the
+report's **Download calendar event** link.
 
-- **Why not always study intensely?** Diminishing readiness gains, stress, and
-  time cost reduce expected utility for prepared students.
-- **Is this a dynamic Bayesian network?** No. It is a one-day Bayesian decision
-  model that replans from new observations. It does not simulate unobserved learning.
-- **What gets queried?** The joint distribution of ExamSuccess and StressAfter,
-  given observed inputs and a fixed candidate action.
-- **Why use a joint distribution?** Stress and success are dependent; the
-  calculation evaluates all outcome combinations explicitly.
-- **What if no study block fits?** Infeasible actions are shown, and the best
-  feasible action is chosen. Rest is always possible.
-- **What is left before submission?** Author details, personal review of the
-  assumptions and write-up, any required assistance acknowledgement, and the live
-  Google Calendar demonstration after providing OAuth credentials.
+| Action | Expected utility |
+| --- | ---: |
+| Rest day | 52.77 |
+| Light review | **66.22** |
+| Intensive study | 61.00 |
+
+> Intensive study has the highest predicted pass chance, but it adds more
+> stress and takes more time. Light review has the highest expected utility.
+> The lecture occupies 9 to 11, so the planner saves the review at 11.
+
+Say that this run saves to the offline calendar. The Google Calendar API
+requires OAuth sign-in for a live demonstration.
+
+### If time allows
+
+Open the [saved scenario report](demo/report.html) and select **Compare
+difficulty**. The same student gets light review when all three concepts are
+easy and intensive study when all three are hard. Mastery, stress, the exam
+date, and calendar availability are held fixed. To show all three student
+profiles, use the scenario shortcuts for the struggling, balanced, and advanced
+students.
+
+Run `python main.py demo` to regenerate the complete comparison. The output also
+includes `output/demo/replanning.json`, where new observations change intensive
+study to rest and update the original calendar event.
+
+### Questions to prepare for
+
+- **What exactly gets queried?** The joint distribution of `ExamSuccess` and
+  `StressAfter` given the student inputs and one candidate action.
+- **Where did the probabilities come from?** The conditional tables use
+  handcrafted assumptions. The simulation checks how the planner responds to
+  different inputs under those assumptions.
+- **What happens if a study block won't fit?** The report shows which actions
+  are feasible. The planner picks the highest-utility feasible action, and
+  rest is always available.
