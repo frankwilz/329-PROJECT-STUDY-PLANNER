@@ -1,0 +1,212 @@
+{
+  "student_name": "Balanced student",
+  "course": "CPSC 329",
+  "planning_date": "2026-12-02",
+  "exam_date": "2026-12-07",
+  "days_remaining": 5,
+  "evidence": {
+    "Difficulty1": "hard",
+    "Difficulty2": "easy",
+    "Difficulty3": "easy",
+    "Mastery": "medium",
+    "StressNow": "medium",
+    "DaysRemaining": "soon"
+  },
+  "stress_weight": 1.0,
+  "concepts": [
+    {
+      "name": "Bayesian networks",
+      "difficulty": "hard"
+    },
+    {
+      "name": "Search algorithms",
+      "difficulty": "easy"
+    },
+    {
+      "name": "Expected utility",
+      "difficulty": "easy"
+    }
+  ],
+  "chosen_action": "light",
+  "explanation": "Light review has the highest expected utility among actions that fit today (66.22).",
+  "actions": [
+    {
+      "action": "rest",
+      "label": "Rest day",
+      "hours": 0,
+      "expected_utility": 52.774331297078156,
+      "pass_probability": 0.5320582141819452,
+      "high_stress_probability": 0.0026780091862131173,
+      "outcomes": [
+        {
+          "exam_success": "fail",
+          "stress_after": "low",
+          "probability": 0.44588304034665316,
+          "utility": 0.0
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "medium",
+          "probability": 0.020422714620714592,
+          "utility": -9.0
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "high",
+          "probability": 0.001636030850687167,
+          "utility": -28.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "low",
+          "probability": 0.5118271878113131,
+          "utility": 100.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "medium",
+          "probability": 0.01918904803510609,
+          "utility": 91.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "high",
+          "probability": 0.00104197833552595,
+          "utility": 72.0
+        }
+      ],
+      "feasible": true,
+      "reason": "Available"
+    },
+    {
+      "action": "light",
+      "label": "Light review",
+      "hours": 1,
+      "expected_utility": 66.22314262102648,
+      "pass_probability": 0.7155242235922157,
+      "high_stress_probability": 0.036263716374648335,
+      "outcomes": [
+        {
+          "exam_success": "fail",
+          "stress_after": "low",
+          "probability": 0.16156355856102028,
+          "utility": -1.2
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "medium",
+          "probability": 0.10778798517730546,
+          "utility": -10.2
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "high",
+          "probability": 0.015124232669458676,
+          "utility": -29.2
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "low",
+          "probability": 0.4561843162082287,
+          "utility": 98.8
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "medium",
+          "probability": 0.23820042367879724,
+          "utility": 89.8
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "high",
+          "probability": 0.02113948370518966,
+          "utility": 70.8
+        }
+      ],
+      "feasible": true,
+      "reason": "Available"
+    },
+    {
+      "action": "intense",
+      "label": "Intensive study",
+      "hours": 5,
+      "expected_utility": 60.99598265086463,
+      "pass_probability": 0.8329337204080847,
+      "high_stress_probability": 0.4206757478512505,
+      "outcomes": [
+        {
+          "exam_success": "fail",
+          "stress_after": "low",
+          "probability": 0.005783161365630588,
+          "utility": -6.0
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "medium",
+          "probability": 0.06267689104010614,
+          "utility": -15.0
+        },
+        {
+          "exam_success": "fail",
+          "stress_after": "high",
+          "probability": 0.09860622718617867,
+          "utility": -34.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "low",
+          "probability": 0.07148904077102927,
+          "utility": 94.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "medium",
+          "probability": 0.4393751589719835,
+          "utility": 85.0
+        },
+        {
+          "exam_success": "pass",
+          "stress_after": "high",
+          "probability": 0.32206952066507183,
+          "utility": 66.0
+        }
+      ],
+      "feasible": true,
+      "reason": "Available"
+    }
+  ],
+  "topics": [
+    {
+      "concept": "Bayesian networks",
+      "minutes": 30
+    },
+    {
+      "concept": "Search algorithms",
+      "minutes": 15
+    },
+    {
+      "concept": "Expected utility",
+      "minutes": 15
+    }
+  ],
+  "event": {
+    "id": "a236d9da55f5543d0fc20643f4f93124fdb724e0",
+    "summary": "Light review: CPSC 329",
+    "description": "Bayesian decision for CPSC 329; exam 2026-12-07.\nExpected utility: 66.22; P(pass): 71.6%; P(high stress): 3.6%.\nBayesian networks: 30 minutes\nSearch algorithms: 15 minutes\nExpected utility: 15 minutes",
+    "extendedProperties": {
+      "private": {
+        "owner": "cpsc329-bayesian-planner",
+        "action": "light"
+      }
+    },
+    "transparency": "opaque",
+    "start": {
+      "dateTime": "2026-12-02T09:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    },
+    "end": {
+      "dateTime": "2026-12-02T10:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    }
+  }
+}

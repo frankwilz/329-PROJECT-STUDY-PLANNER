@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>Bayesian Study Planner</title>
+    <style>
+    :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f4f2ed;color:#1f2935;
+    font:16px/1.6 system-ui,sans-serif}header{background:#173c44;color:#fff;padding:48px max(24px,calc((100vw - 1100px)/2))}
+    header p{max-width:680px;color:#d3e8e4}h1{font-size:clamp(30px,4vw,48px);line-height:1.15;margin:12px 0}
+    main{max-width:1150px;margin:32px auto;padding:0 24px}article{background:#fff;border:1px solid #deded8;
+    padding:28px;border-radius:16px;margin-bottom:24px;box-shadow:0 5px 20px #182d3410}
+    h2{font-size:27px;margin:8px 0 16px}h3{font-size:15px;margin:22px 0 0}.eyebrow{font-size:12px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#52747a}.decision{display:inline-block;
+    border-radius:7px;padding:7px 14px;font-weight:700}.intense{color:#8e3a25;background:#fff0e8}
+    .light{color:#235084;background:#e9f2ff}.rest{color:#22634a;background:#e7f5ec}table{width:100%;
+    border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:12px;border-bottom:1px solid #e8e9e6}
+    th{color:#68747b;font-size:12px;text-transform:uppercase}.selected{background:#f0f7f4;font-weight:650}
+    .table-wrap{overflow:auto}.evidence{font-size:12px;color:#647078}ul{padding:0;list-style:none}
+    li{padding:7px 0;border-bottom:1px solid #f0f0eb}li span{float:right;color:#647078}
+    footer{padding:24px 0 40px;color:#647078;font-size:13px}.formula{padding:14px 20px;background:#e8eeeb;
+    border-radius:8px;font-family:monospace}@media print{header{padding:20px;background:white;color:black}
+    header p{color:#333}article{break-inside:avoid;box-shadow:none}body{background:white}}
+    </style></head><body><header><div class="eyebrow" style="color:#b2d4ce">CPSC 329 · Decision systems</div>
+    <h1>A study plan with a reason.</h1><p>Ten Bayesian variables. Three possible actions.
+    Each recommendation balances predicted exam success, student stress, and time.</p></header><main>
+    <p class="formula">U = 100 × pass − stress_weight × stress_cost − 1.2 × study_hours</p>
+    <article>
+          <div class="eyebrow">CPSC 329 / 5 days to exam</div>
+          <h2>Balanced student</h2>
+          <div class="decision light">Light review · 1 hours</div>
+          <p>Light review has the highest expected utility among actions that fit today (66.22).</p>
+          <div class="table-wrap"><table><thead><tr><th>Action</th><th>Time</th><th>Pass</th>
+          <th>High stress</th><th>Utility</th><th>Fits</th></tr></thead><tbody><tr class=""><td>Rest day</td><td>0h</td><td>53.2%</td><td>0.3%</td><td>52.77</td><td>Yes</td></tr><tr class="selected"><td>Light review ✓</td><td>1h</td><td>71.6%</td><td>3.6%</td><td>66.22</td><td>Yes</td></tr><tr class=""><td>Intensive study</td><td>5h</td><td>83.3%</td><td>42.1%</td><td>61.00</td><td>Yes</td></tr></tbody></table></div>
+          <p class="evidence">Difficulty1: hard · Difficulty2: easy · Difficulty3: easy · Mastery: medium · StressNow: medium · DaysRemaining: soon · stress weight: 1.0</p>
+          <h3>Calendar decision</h3><p>2026-12-02T09:00:00-07:00</p>
+          <ul><li>Bayesian networks <span>30 min</span></li><li>Search algorithms <span>15 min</span></li><li>Expected utility <span>15 min</span></li></ul>
+        </article><footer>Exact inference: pgmpy VariableElimination.
+    Probabilities come from handcrafted CPTs for a course demonstration.
+    These are one-day decisions; update the evidence and replan as the student changes.</footer>
+    </main></body></html>

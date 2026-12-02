@@ -1,0 +1,13 @@
+Balanced student | CPSC 329
+Plan: 2026-12-02 | Exam in 5 days
+
+Action           Hours   P(pass)   P(high stress)   Expected utility   Fits
+  rest             0     53.2%            0.3%              52.77   yes
+* light            1     71.6%            3.6%              66.22   yes
+  intense          5     83.3%           42.1%              61.00   yes
+
+Light review has the highest expected utility among actions that fit today (66.22).
+{"dateTime": "2026-12-02T09:00:00-07:00", "timeZone": "America/Vancouver"}
+  Bayesian networks: 30 minutes
+  Search algorithms: 15 minutes
+  Expected utility: 15 minutes

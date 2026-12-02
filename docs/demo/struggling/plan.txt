@@ -1,0 +1,13 @@
+Struggling student | CPSC 329
+Plan: 2026-12-02 | Exam in 2 days
+
+Action           Hours   P(pass)   P(high stress)   Expected utility   Fits
+  rest             0     13.9%            0.4%              13.21   yes
+  light            1     17.5%            5.7%              10.74   yes
+* intense          5     41.2%           54.0%              16.35   yes
+
+Intensive study has the highest expected utility among actions that fit today (16.35).
+{"dateTime": "2026-12-02T09:00:00-07:00", "timeZone": "America/Vancouver"}
+  Bayesian networks: 100 minutes
+  Search algorithms: 100 minutes
+  Expected utility: 100 minutes

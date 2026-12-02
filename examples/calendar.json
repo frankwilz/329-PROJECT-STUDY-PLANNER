@@ -1,0 +1,14 @@
+[
+  {
+    "id": "class329",
+    "summary": "CPSC 329 lecture",
+    "start": {"dateTime": "2026-12-02T09:00:00", "timeZone": "America/Vancouver"},
+    "end": {"dateTime": "2026-12-02T11:00:00", "timeZone": "America/Vancouver"}
+  },
+  {
+    "id": "exam329",
+    "summary": "Exam: CPSC 329",
+    "start": {"dateTime": "2026-12-07T09:00:00", "timeZone": "America/Vancouver"},
+    "end": {"dateTime": "2026-12-07T12:00:00", "timeZone": "America/Vancouver"}
+  }
+]

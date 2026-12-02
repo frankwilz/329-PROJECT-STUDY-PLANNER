@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CPSC329//Study Planner//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:88f4218f7de44a8cd490f8ee0b21dd4e507509b2@study-planner
+DTSTAMP:20261202T155446Z
+SUMMARY:Intensive study: CPSC 329
+DESCRIPTION:Bayesian decision for CPSC 329\; exam 2026-12-04.\nExpected uti
+ lity: 16.35\; P(pass): 41.2%\; P(high stress): 54.0%.\nBayesian networks: 
+ 100 minutes\nSearch algorithms: 100 minutes\nExpected utility: 100 minutes
+ \nFive-hour block includes short breaks within each topic allocation.
+DTSTART:20261202T160000Z
+DTEND:20261202T210000Z
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

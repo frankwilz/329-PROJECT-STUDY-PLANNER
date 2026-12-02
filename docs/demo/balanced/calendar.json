@@ -1,0 +1,22 @@
+[
+  {
+    "id": "a236d9da55f5543d0fc20643f4f93124fdb724e0",
+    "summary": "Light review: CPSC 329",
+    "description": "Bayesian decision for CPSC 329; exam 2026-12-07.\nExpected utility: 66.22; P(pass): 71.6%; P(high stress): 3.6%.\nBayesian networks: 30 minutes\nSearch algorithms: 15 minutes\nExpected utility: 15 minutes",
+    "extendedProperties": {
+      "private": {
+        "owner": "cpsc329-bayesian-planner",
+        "action": "light"
+      }
+    },
+    "transparency": "opaque",
+    "start": {
+      "dateTime": "2026-12-02T09:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    },
+    "end": {
+      "dateTime": "2026-12-02T10:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    }
+  }
+]

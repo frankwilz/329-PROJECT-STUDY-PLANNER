@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CPSC329//Study Planner//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:a236d9da55f5543d0fc20643f4f93124fdb724e0@study-planner
+DTSTAMP:20261202T155446Z
+SUMMARY:Light review: CPSC 329
+DESCRIPTION:Bayesian decision for CPSC 329\; exam 2026-12-07.\nExpected uti
+ lity: 66.22\; P(pass): 71.6%\; P(high stress): 3.6%.\nBayesian networks: 3
+ 0 minutes\nSearch algorithms: 15 minutes\nExpected utility: 15 minutes
+DTSTART:20261202T160000Z
+DTEND:20261202T170000Z
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

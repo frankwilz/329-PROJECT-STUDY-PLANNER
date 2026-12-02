@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CPSC329//Study Planner//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:2a6bf808abd19e8a87d250c68b9f2da6c2af0867@study-planner
+DTSTAMP:20261202T155446Z
+SUMMARY:Rest day: CPSC 329
+DESCRIPTION:Bayesian decision for CPSC 329\; exam 2026-12-16.\nExpected uti
+ lity: 86.53\; P(pass): 89.8%\; P(high stress): 2.7%.\nRecovery day: no pla
+ nner study block. Existing personal commitments remain.
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

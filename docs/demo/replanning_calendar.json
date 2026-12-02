@@ -1,0 +1,20 @@
+[
+  {
+    "id": "88f4218f7de44a8cd490f8ee0b21dd4e507509b2",
+    "summary": "Rest day: CPSC 329",
+    "description": "Bayesian decision for CPSC 329; exam 2026-12-04.\nExpected utility: 73.96; P(pass): 80.1%; P(high stress): 6.7%.\nRecovery day: no planner study block. Existing personal commitments remain.",
+    "extendedProperties": {
+      "private": {
+        "owner": "cpsc329-bayesian-planner",
+        "action": "rest"
+      }
+    },
+    "transparency": "transparent",
+    "start": {
+      "date": "2026-12-02"
+    },
+    "end": {
+      "date": "2026-12-03"
+    }
+  }
+]

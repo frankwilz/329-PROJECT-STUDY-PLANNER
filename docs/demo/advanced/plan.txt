@@ -1,0 +1,10 @@
+Advanced student | CPSC 329
+Plan: 2026-12-02 | Exam in 14 days
+
+Action           Hours   P(pass)   P(high stress)   Expected utility   Fits
+* rest             0     89.8%            2.7%              86.53   yes
+  light            1     87.5%           27.7%              73.30   yes
+  intense          5     81.2%           88.1%              49.59   yes
+
+Rest day has the highest expected utility among actions that fit today (86.53).
+{"date": "2026-12-02"}

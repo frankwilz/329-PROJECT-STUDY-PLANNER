@@ -1,0 +1,17 @@
+{
+  "student_name": "Advanced student",
+  "course": "CPSC 329",
+  "exam_date": "2026-12-16",
+  "exam_time": "09:00",
+  "timezone": "America/Vancouver",
+  "mastery": "high",
+  "stress": "high",
+  "stress_weight": 1.0,
+  "study_start": "09:00",
+  "study_end": "21:00",
+  "concepts": [
+    {"name": "Bayesian networks", "difficulty": "easy"},
+    {"name": "Search algorithms", "difficulty": "easy"},
+    {"name": "Expected utility", "difficulty": "easy"}
+  ]
+}

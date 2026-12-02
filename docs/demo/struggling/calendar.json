@@ -1,0 +1,22 @@
+[
+  {
+    "id": "88f4218f7de44a8cd490f8ee0b21dd4e507509b2",
+    "summary": "Intensive study: CPSC 329",
+    "description": "Bayesian decision for CPSC 329; exam 2026-12-04.\nExpected utility: 16.35; P(pass): 41.2%; P(high stress): 54.0%.\nBayesian networks: 100 minutes\nSearch algorithms: 100 minutes\nExpected utility: 100 minutes\nFive-hour block includes short breaks within each topic allocation.",
+    "extendedProperties": {
+      "private": {
+        "owner": "cpsc329-bayesian-planner",
+        "action": "intense"
+      }
+    },
+    "transparency": "opaque",
+    "start": {
+      "dateTime": "2026-12-02T09:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    },
+    "end": {
+      "dateTime": "2026-12-02T14:00:00-07:00",
+      "timeZone": "America/Vancouver"
+    }
+  }
+]
