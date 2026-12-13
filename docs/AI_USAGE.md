@@ -1,22 +1,31 @@
-# AI usage disclosure
+# AI ASSISTANCE FOR CPSC 329 PROJECT
 
-OpenAI Codex (ChatGPT) generated the initial implementation of this CPSC 329
-project from Frank Williams’s project brief. Frank supplied the assignment
-requirements and the two course lecture PDFs listed in [REFERENCES.md](REFERENCES.md).
+- Used OpenAI Codex to build the Python study planner. Codex proposed the
+  Bayesian network, selected the initial CPTs and utility weights, and wrote the
+  inference, scheduling, and Google Calendar code.
+- Used Codex to create synthetic student scenarios, automated tests, the HTML
+  demo, and the project documentation. I supplied the project brief, course
+  slides, grading rubric, and campus photo.
+- Used Codex to draft the presentation script, assemble the visuals, and sync
+  my recorded narration to the demo.
 
-Codex proposed the Bayesian network structure, chose the initial handcrafted
-conditional probabilities and utility weights, and wrote the Python code for
-inference, action selection, scheduling, and Google Calendar integration. Codex
-also generated the student scenarios, demo outputs, tests, and documentation,
-including this disclosure.
+## prompts
 
-Codex ran the offline demonstrations and the automated test suite. The Google
-Calendar tests used mocked responses. The probability estimates and simulation
-results come from the model’s assumptions and synthetic student profiles.
+- Build a Bayesian study planner with three concept difficulties. Use exam
+  success and stress to choose among intensive study, light review, and rest.
+  Connect it to a calendar API and show how the decision changes across
+  student scenarios.
+- Use the supplied campus photo as the HTML background and make the results
+  easier to navigate. Finish the project using the grading rubric.
+- Draft a four-minute presentation script, make the demo video, and sync the
+  supplied narration.
 
-Frank supplied the campus photo used in the HTML report. Codex redesigned the
-report layout and added scenario navigation and calendar download links.
+## verification
 
-For the submission update, Frank provided the grading rubric. Codex added the
-calendar timeline, expanded the test coverage and results discussion, and ran
-the final offline verification.
+- Ran 36 automated tests in a clean copy of the project. Checked the joint
+  probabilities against direct enumeration and a second exact inference
+  method. See the [test cases and inputs](TESTING.md).
+- Reproduced the offline calendar demo. The planner saved an 11 a.m. review
+  after the sample lecture and reused the same event ID during replanning.
+- Checked the HTML on desktop and mobile. Tested Google Calendar requests
+  with simulated responses. Live Google account verification is pending.
