@@ -22,9 +22,24 @@ def test_demo_runs_end_to_end_and_replans_one_calendar_event(tmp_path):
     assert replan["same_event_id"] and replan["event_count"] == 1
     for name in ["struggling", "balanced", "advanced"]:
         assert (output / name / "study_plan.ics").exists()
+    events = json.loads((output / "balanced" / "calendar.json").read_text())
+    first_day = scenarios[1]["planning_date"]
+    assert [item["id"] for item in events[:2]] == ["class329", "exam329"]
+    assert events[-1]["start"]["dateTime"].startswith(f"{first_day}T11:00:00")
+    assert events[-1]["end"]["dateTime"].startswith(f"{first_day}T12:00:00")
+    html = (output / "report.html").read_text()
+    assert "Saved to local calendar" in html and 'id="calendar"' in html
+    assert "11:00 AM–12:00 PM" in html
     # Repeating the demo should still produce one event per local calendar.
     assert run_cli("demo", "--output", str(output)).returncode == 0
     assert len(json.loads((output / "struggling" / "calendar.json").read_text())) == 1
+    assert json.loads((output / "balanced" / "calendar.json").read_text()) == events
+    shifted = run_cli("demo", "--output", str(output), "--date", "2027-01-10")
+    assert shifted.returncode == 0, shifted.stderr
+    shifted_events = json.loads((output / "balanced" / "calendar.json").read_text())
+    assert len(shifted_events) == 3
+    assert shifted_events[-1]["start"]["dateTime"].startswith("2027-01-10T11:00:00")
+    assert len(json.loads((output / "replanning_calendar.json").read_text())) == 1
 
 
 def test_exam_input_preview_and_write_with_calendar_conflict(tmp_path):

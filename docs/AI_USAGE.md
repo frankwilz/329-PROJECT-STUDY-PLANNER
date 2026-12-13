@@ -16,3 +16,7 @@ results come from the model’s assumptions and synthetic student profiles.
 
 Frank supplied the campus photo used in the HTML report. Codex redesigned the
 report layout and added scenario navigation and calendar download links.
+
+For the submission update, Frank provided the grading rubric. Codex added the
+calendar timeline, expanded the test coverage and results discussion, and ran
+the final offline verification.

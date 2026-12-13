@@ -18,7 +18,8 @@ expected utility score, then schedules the highest-scoring action that fits.
 > The model, action scoring, conflict checks, calendar event creation, and
 > student simulations are complete and work together in the offline demo.
 > The Google Calendar integration is implemented and tested with mocked
-> responses. The remaining step is to verify a read and write with a live
+> responses, including a test that drives the Calendar v3 client. The remaining
+> step is to verify a read and write with a live
 > Google account.
 
 The [project report](REPORT.md#requirement-mapping) maps the implementation to
@@ -48,7 +49,7 @@ python main.py plan --profile examples/balanced.json \
 ```
 
 **3. Show the output.** Open `output/rubric-demo/report.html` and point to
-**Light review**, **11:00 AM–12:00 PM**, and **Saved to calendar**. The event is
+**Light review**, **11:00 AM–12:00 PM**, and **Saved to local calendar**. The event is
 also in `output/rubric-demo/calendar.json` and can be imported using the
 report's **Download calendar event** link.
 
@@ -67,8 +68,8 @@ requires OAuth sign-in for a live demonstration.
 
 ### If time allows
 
-Open the [saved scenario report](demo/report.html) and select **Compare
-difficulty**. The same student gets light review when all three concepts are
+Open the [saved scenario report](demo/report.html) and select **Difficulty**.
+The same student gets light review when all three concepts are
 easy and intensive study when all three are hard. Mastery, stress, the exam
 date, and calendar availability are held fixed. To show all three student
 profiles, use the scenario shortcuts for the struggling, balanced, and advanced

@@ -1,13 +1,17 @@
 import json
 from datetime import timedelta
+from pathlib import Path
 from unittest.mock import MagicMock
+from urllib.parse import parse_qs, urlsplit
 
 import httplib2
 import pytest
+from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from calendar_api import (GoogleCalendar, LocalCalendar, event_bounds,
                           upcoming_exams, write_ics)
+from main import use_calendar_exam
 from planner import create_plan
 
 
@@ -47,6 +51,66 @@ def test_google_error_is_not_mistaken_for_missing_event():
     with pytest.raises(HttpError):
         GoogleCalendar(service).upsert({"id": "123"})
     service.events.return_value.insert.assert_not_called()
+
+
+def test_google_client_reads_exam_and_writes_then_replans(profile, now):
+    """Exercise Google's installed client with an offline HTTP transport."""
+    fixture = Path(__file__).resolve().parents[1] / "examples" / "calendar.json"
+    events = {event["id"]: event for event in json.loads(fixture.read_text())}
+    requests = []
+    collection = "/calendar/v3/calendars/course-demo/events"
+
+    class CalendarTransport:
+        def request(self, uri, method="GET", body=None, headers=None, **kwargs):
+            url = urlsplit(uri)
+            query = parse_qs(url.query)
+            requests.append((method, url.path))
+            assert url.scheme == "https" and url.hostname == "www.googleapis.com"
+            assert url.path == collection or url.path.startswith(collection + "/")
+            event_id = url.path.removeprefix(collection).strip("/")
+            status = 200
+            if method == "GET" and not event_id:
+                assert query["singleEvents"] == ["true"]
+                assert query["orderBy"] == ["startTime"]
+                assert "timeMin" in query and "timeMax" in query
+                payload = {"items": list(events.values())}
+            elif method == "GET":
+                payload = events.get(event_id)
+                if payload is None:
+                    status = 404
+                    payload = {"error": {"code": 404, "message": "Event missing"}}
+            else:
+                assert method in {"POST", "PUT"} and query["sendUpdates"] == ["none"]
+                payload = json.loads(body)
+                if method == "POST":
+                    assert not event_id and payload["id"] not in events
+                else:
+                    assert event_id == payload["id"] and event_id in events
+                events[payload["id"]] = payload
+            return httplib2.Response({"status": str(status), "content-type": "application/json"}), json.dumps(payload).encode()
+
+    service = build("calendar", "v3", http=CalendarTransport(), cache_discovery=False)
+    calendar = GoogleCalendar(service, calendar_id="course-demo")
+    profile["exam_date"] = "2026-12-30"
+    use_calendar_exam(profile, calendar, now, "exam329")
+    assert profile["exam_date"] == "2026-12-07"
+    first = create_plan(profile, now, calendar)
+    assert first["chosen_action"] == "light"
+    assert first["event"]["start"]["dateTime"].startswith("2026-12-02T11:00:00")
+    event_id = calendar.upsert(first["event"])["id"]
+
+    profile.update(mastery="high", stress="high")
+    for concept in profile["concepts"]:
+        concept["difficulty"] = "easy"
+    later = create_plan(profile, now, calendar)
+    assert later["chosen_action"] == "rest"
+    assert calendar.upsert(later["event"])["id"] == event_id
+    assert list(events) == ["class329", "exam329", event_id]
+    assert events[event_id]["transparency"] == "transparent"
+    assert requests == [("GET", collection), ("GET", collection),
+                        ("GET", f"{collection}/{event_id}"), ("POST", collection),
+                        ("GET", collection), ("GET", f"{collection}/{event_id}"),
+                        ("PUT", f"{collection}/{event_id}")]
 
 
 def test_both_calendars_refuse_to_overwrite_unowned_event(tmp_path):

@@ -1,6 +1,6 @@
 # Simulation results
 
-Planning date: 2026-12-02. No Google account is used.
+Planning date: 2026-12-02. These runs use the local test calendar.
 
 | Scenario | Rest EU | Light EU | Intense EU | Choice |
 | --- | ---: | ---: | ---: | --- |
@@ -9,6 +9,11 @@ Planning date: 2026-12-02. No Google account is used.
 | Advanced student | 86.53 | 73.30 | 49.59 | rest |
 | Same student: all concepts easy | 61.17 | 72.72 | 62.41 | light |
 | Same student: all concepts hard | 35.61 | 50.70 | 55.32 | intense |
+
+## Calendar scheduling
+
+The balanced case imports the exam date and saves light review after the 9–11 AM lecture. The saved calendar contains the lecture, exam, and the new 11 AM–noon review.
+See [balanced/calendar.json](balanced/calendar.json).
 
 ## Replanning
 

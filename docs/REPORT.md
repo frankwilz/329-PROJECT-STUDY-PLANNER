@@ -4,8 +4,6 @@ Course: CPSC 329
 
 Author: Frank Williams
 
-Student number: **Fill in before submission**
-
 Option: One-person project
 
 ## Problem and resulting behavior
@@ -32,7 +30,8 @@ are documented in [MODEL.md](MODEL.md).
 
 The CPTs are handcrafted using explicit priors and small parameter tables.
 Smooth probability formulas enumerate full tabular CPTs for every parent
-configuration; there is no training or claim that the parameters were learned.
+configuration. The project uses synthetic experiments, so it has no training
+dataset, fitted parameters, or measured prediction accuracy.
 The full values are included in [cpts/](cpts/). The model passes pgmpy's structural
 and normalization checks and avoids deterministic probabilities.
 
@@ -64,52 +63,88 @@ not presented as a successful live Google API connection.
 
 ## Results
 
-| Student | Evidence summary | Decision |
-| --- | --- | --- |
-| Struggling | Low mastery, three hard concepts, medium stress, two days left | Intensive study |
-| Balanced | Medium mastery, one hard concept, medium stress, five days left | Light review |
-| Advanced | High mastery, easy concepts, high stress, fourteen days left | Rest |
+The experiment compares five synthetic cases on the fixed planning day of
+December 2, 2026. The three student profiles vary in mastery, concept difficulty,
+stress, and days remaining. A controlled pair varies only concept difficulty.
+All actions fit in these runs. In the balanced case, the planner reads the
+December 7 exam from the sample calendar and schedules review for 11 a.m. to
+noon around a 9–11 a.m. lecture.
 
-The struggling student's predicted pass probability remains about 41% even after
-intensive study. The model does not assume one session guarantees success.
-The advanced student's recovery action improves utility because extra study has
-little remaining benefit and increases stress.
+| Case | Rest utility | Review utility | Intensive utility | Selected action |
+| --- | ---: | ---: | ---: | --- |
+| Struggling student | 13.21 | 10.74 | **16.35** | Intensive study |
+| Balanced student | 52.77 | **66.22** | 61.00 | Light review |
+| Advanced student | **86.53** | 73.30 | 49.59 | Rest day |
+| Same student, three easy concepts | 61.17 | **72.72** | 62.41 | Light review |
+| Same student, three hard concepts | 35.61 | 50.70 | **55.32** | Intensive study |
 
-A controlled comparison changes only concept difficulties, holding mastery,
-stress, deadline, utility weights, and available time fixed. Easy concepts lead
-to review; hard concepts lead to intensive study. Replanning from new mastery
-and stress observations also changes an intensive block to rest while preserving
-the same event ID. Full outputs are in [demo/results.md](demo/results.md) and
-[demo/report.html](demo/report.html).
+The saved calendar contains the original lecture and exam and the new study
+event. In a separate demonstration, updated mastery, stress, and difficulty
+change an intensive block to rest using the same event ID. See the
+[HTML demo](demo/report.html), [saved calendar](demo/balanced/calendar.json),
+[complete scenario outcomes](demo/scenarios.json), and
+[before-and-after event](demo/replanning.json).
 
-Sensitivity comparisons vary a CPT parameter and the stress preference weight.
-For example, increasing the struggling student's stress weight from 1 to 2
-changes its optimal action from intensive study to rest. This demonstrates that
-the recommendation depends on stated preferences and assumptions. The CSV of
-all comparisons is [sensitivity.csv](sensitivity.csv).
+## Discussion
+
+The expected pattern held across the three profiles. The struggling student's
+low mastery and short runway made the learning gain from five hours valuable.
+The advanced student's high mastery gave extra study a smaller benefit, while
+their high current stress made rest valuable. For the balanced student, five
+hours raised modeled pass probability from 71.6% to 83.3% compared with review.
+It also raised the modeled chance of high stress from 3.6% to 42.1%. Once the
+utility subtracts stress and time costs, light review leads by 5.22 points.
+Expected utility captures the tradeoff between these outcomes.
+
+The controlled pair isolates the three difficulty inputs. Hard concepts lower
+predicted preparedness under the same mastery, stress, time remaining, and
+study window. That produces a larger expected gain from intensive study,
+switching the choice from review to intensive study. The calendar example
+shows a different kind of adaptation. The same utility comparison still
+favors review, but the existing lecture changes when it starts.
+
+A less obvious result is how close the struggling decision is to switching.
+Intensive study wins by only 3.14 utility points over rest and leaves the
+modeled pass probability around 41%. Increasing the stress weight from 1.0 to
+1.5 changes the choice to rest. Increasing the hard-concept penalty from 0.07
+to 0.09 also changes it to rest because the model predicts smaller returns from
+studying. The balanced and advanced profiles keep their default choices across
+those hard-concept penalty settings. This sensitivity makes the cost assumptions
+especially consequential for struggling students. See the
+[parameter sweep](sensitivity.csv).
+
+Two extensions would test and improve the approach. First, collect paired
+practice-quiz and self-reported stress observations before and after different
+study durations. Use a held-out set of students to check calibration for pass
+and high-stress predictions, then compare the decisions with a baseline that
+always recommends a one-hour review. Second, compare the one-day planner with a
+multi-day policy that forecasts mastery and stress across sessions. Test
+separated shorter blocks as a distinct action when a long session cannot fit.
+These experiments could establish whether the modeled utility gains translate
+into better real outcomes.
 
 ## Verification
 
-The tests validate the ten-node structure and all CPT columns; compare the
-joint posterior with a separate enumeration; compare variable elimination with
-the lecture's junction-tree algorithm; verify scenario adaptation and calendar
-constraints; check replanning, ICS formatting, deadline handling, and topic
-allocations; and exercise Google API pagination, insert, update, and error paths
-using mocked responses. Run `python -m pytest -q` for the current result.
+All 36 automated cases passed. Inference results match an independent
+enumeration and the lecture's junction-tree method within floating-point
+tolerance. Calendar tests check conflict avoidance, idempotent event updates,
+and exported ICS data. The Google test drives the installed Calendar v3 client
+through exam discovery, insert, and update using an offline transport. The
+[test inventory](TESTING.md) includes all cases, data links, acceptance criteria,
+and commands.
 
-## Limitations and remaining submission work
+## Limitations
 
 This is a one-day decision model with handcrafted probabilities and aggregate
-mastery. It does not learn CPTs, observe actual studying, optimize globally across
-multiple exams, or predict a complete multi-day learning trajectory. The chosen
-calendar must contain the relevant commitments. A five-hour block must fit
-contiguously. These choices keep the model within ten nodes and make decisions
-easy to inspect.
+mastery. The scheduler uses a single calendar for availability and requires an
+uninterrupted five-hour block for intensive study. Multiple exam plans are
+scheduled in separate runs. Results depend on student inputs and the choice of
+probability tables and cost weights.
 
-The Google adapter's request behavior is tested with mocks. A live write needs
-the student's Google OAuth project and consent and remains a presentation setup
-step. Before submission, add author details, review the model assumptions, follow
-course requirements for acknowledging assistance, and perform that live demo.
+The Google adapter is implemented. The automated test verifies request and
+response behavior through an offline transport. Live account access and a
+successful Google-hosted event write remain pending until the app has a Google
+Cloud Desktop OAuth client and user consent.
 
 ## Requirement mapping
 

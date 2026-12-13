@@ -65,11 +65,16 @@ conflicts are only checked against that calendar.
 
 ## Validation status and practical limits
 
-Google request shapes, pagination, update/insert selection, ownership checks,
-and error propagation are covered by mock-based tests. No live Google account
-was available during project creation. Offline local calendar behavior is run
-end-to-end. Google credentials and a successful live event write are still needed
-to finish the external-service demonstration.
+Tests cover request shapes, pagination, update and insert selection, ownership,
+and error propagation. One integration test uses the installed Calendar v3
+client to serialize requests and process fixture responses through an offline
+transport. It reads an exam, writes a conflict-free review, and replans the same
+event as a rest day. See [test cases and data](TESTING.md).
+
+The live verification remains pending. After authorizing a Desktop OAuth client,
+use a test calendar to read an exam, preview and save a session, then rerun to
+verify the same event ID is updated. This checks both account access and the
+provider's behavior.
 
 Run preview close to the write time: another app can change the calendar between
 reading availability and inserting the event. This student project does not lock

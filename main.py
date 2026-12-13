@@ -5,7 +5,7 @@ import copy
 import csv
 import json
 import sys
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -44,23 +44,30 @@ def get_calendar(args, timezone_name="America/Vancouver"):
     return LocalCalendar(args.calendar_file, timezone_name)
 
 
+def use_calendar_exam(profile, calendar, now, event_id):
+    timezone_name = profile.get("timezone", "America/Vancouver")
+    exams = upcoming_exams(calendar, now, timezone_name)
+    exam = next((event for event in exams if event.get("id") == event_id), None)
+    if exam is None:
+        raise ValueError("Exam event not found in the next 120 days. Run the exams command first.")
+    exam_start, _ = event_bounds(exam, timezone_name)
+    profile["exam_date"] = exam_start.date().isoformat()
+    profile["exam_time"] = exam_start.strftime("%H:%M")
+    profile["course"] = exam["summary"].split(":", 1)[1].strip() or profile["course"]
+    return exam
+
+
 def run_plan(args):
     profile = load_profile(args.profile)
     calendar = get_calendar(args, profile.get("timezone", "America/Vancouver"))
     now = planning_time(profile, args.date)
     if args.exam_event:
-        exams = upcoming_exams(calendar, now, profile.get("timezone", "America/Vancouver"))
-        matching = [event for event in exams if event.get("id") == args.exam_event]
-        if not matching:
-            raise ValueError("Exam event not found in the next 120 days. Run the exams command first.")
-        exam_start, _ = event_bounds(matching[0], profile.get("timezone", "America/Vancouver"))
-        profile["exam_date"] = exam_start.date().isoformat()
-        profile["exam_time"] = exam_start.strftime("%H:%M")
-        profile["course"] = matching[0]["summary"].split(":", 1)[1].strip() or profile["course"]
+        use_calendar_exam(profile, calendar, now, args.exam_event)
     plan = create_plan(profile, now, calendar)
     if args.write:
         saved = calendar.upsert(plan["event"])
         plan["calendar_saved"] = True
+        plan["calendar_source"] = args.calendar
         plan["calendar_event_url"] = saved.get("htmlLink")
     else:
         plan["calendar_saved"] = False
@@ -70,13 +77,24 @@ def run_plan(args):
     print(f"Report and importable calendar file: {Path(args.output).resolve()}")
 
 
+def demo_calendar_events(anchor):
+    """Shift the sample lecture and exam together for a different demo date."""
+    events = json.loads((ROOT / "examples" / "calendar.json").read_text())
+    shift = anchor - date(2026, 12, 2)
+    for event in events:
+        for field in ["start", "end"]:
+            original = datetime.fromisoformat(event[field]["dateTime"])
+            event[field]["dateTime"] = (original + shift).isoformat()
+    return events
+
+
 def run_demo(args):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     plans = []
     anchor = date.fromisoformat(args.date)
     offsets = {"struggling": 2, "balanced": 5, "advanced": 14}
-    from datetime import timedelta
+    calendar_demo = None
 
     for name, offset in offsets.items():
         profile = load_profile(ROOT / "examples" / f"{name}.json")
@@ -84,8 +102,20 @@ def run_demo(args):
         directory = output / name
         directory.mkdir(exist_ok=True)
         calendar = LocalCalendar(directory / "calendar.json", profile["timezone"])
-        plan = create_plan(profile, planning_time(profile, args.date), calendar)
+        now = planning_time(profile, args.date)
+        if name == "balanced":
+            # This output calendar is generated from sample events on every run.
+            lecture, exam = demo_calendar_events(anchor)
+            calendar.path.write_text(json.dumps([lecture, exam], indent=2) + "\n")
+            exam = use_calendar_exam(profile, calendar, now, exam["id"])
+        else:
+            calendar.path.write_text("[]\n")
+        plan = create_plan(profile, now, calendar)
         calendar.upsert(plan["event"])
+        plan["calendar_saved"] = True
+        plan["calendar_source"] = "local"
+        if name == "balanced":
+            calendar_demo = {"lecture": lecture, "exam": exam, "session": plan["event"]}
         write_plan_files(plan, directory)
         plans.append(plan)
         print(text_report(plan) + "\n")
@@ -107,6 +137,7 @@ def run_demo(args):
     profile = load_profile(ROOT / "examples" / "struggling.json")
     profile["exam_date"] = (anchor + timedelta(days=2)).isoformat()
     calendar = LocalCalendar(output / "replanning_calendar.json")
+    calendar.path.write_text("[]\n")
     before = create_plan(profile, planning_time(profile, args.date), calendar)
     calendar.upsert(before["event"])
     profile["mastery"] = "high"
@@ -121,14 +152,19 @@ def run_demo(args):
         "event_count": len(calendar.all_events()),
     }, indent=2) + "\n")
     write_html(plans, output / "report.html", comparison_plans=difficulty_plans,
+               calendar_demo=calendar_demo,
                calendar_links=[f"{name}/study_plan.ics" for name in offsets])
     (output / "scenarios.json").write_text(json.dumps(plans + difficulty_plans, indent=2) + "\n")
-    lines = ["# Simulation results", "", f"Planning date: {args.date}. No Google account is used.", "",
+    lines = ["# Simulation results", "", f"Planning date: {args.date}. These runs use the local test calendar.", "",
              "| Scenario | Rest EU | Light EU | Intense EU | Choice |", "| --- | ---: | ---: | ---: | --- |"]
     for plan in plans + difficulty_plans:
         values = " | ".join(f"{action['expected_utility']:.2f}" for action in plan["actions"])
         lines.append(f"| {plan['student_name']} | {values} | {plan['chosen_action']} |")
-    lines += ["", "## Replanning", "",
+    lines += ["", "## Calendar scheduling", "",
+              "The balanced case imports the exam date and saves light review after the 9–11 AM lecture. "
+              "The saved calendar contains the lecture, exam, and the new 11 AM–noon review.",
+              "See [balanced/calendar.json](balanced/calendar.json).",
+              "", "## Replanning", "",
               f"Updated observations change {before['chosen_action']} to {after['chosen_action']}. "
               "The same calendar event is updated; one event remains.", "",
               "The controlled easy/hard comparison holds mastery, stress, deadline, and utility weights fixed.",
@@ -141,8 +177,6 @@ def run_demo(args):
 
 def run_sensitivity(args):
     """Vary one utility weight and one CPT parameter around their defaults."""
-    from datetime import timedelta
-
     rows = []
     anchor = date.fromisoformat(args.date)
     for name, offset in [("struggling", 2), ("balanced", 5), ("advanced", 14)]:

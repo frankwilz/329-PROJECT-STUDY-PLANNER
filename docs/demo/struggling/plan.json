@@ -208,5 +208,7 @@
       "dateTime": "2026-12-02T14:00:00-07:00",
       "timeZone": "America/Vancouver"
     }
-  }
+  },
+  "calendar_saved": true,
+  "calendar_source": "local"
 }

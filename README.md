@@ -1,131 +1,119 @@
-# Bayesian Study Planner - CPSC 329
+# Bayesian Study Planner · CPSC 329
 
-A Python project for the one-person study-planning option. It takes an exam date,
-three concept difficulties, current mastery, and current stress. A ten-variable
-Bayesian network predicts exam success and stress for three actions. The planner
-calculates expected utility, chooses the best action that fits the calendar, and
-creates or updates its study event.
+**Frank Williams · One-person project**
 
-The code uses small Python functions, dictionaries, explicit CPT construction,
-and pgmpy, following the workflow in the supplied course slides. No assignment
-source code was supplied for an exact style comparison.
+The planner uses three concept difficulties, current mastery and stress, and the
+exam date to choose a study action. A ten-variable Bayesian network predicts
+passing and stress under rest, one-hour review, or five-hour intensive study.
+The planner chooses the highest expected utility that fits the calendar and
+can save or update the event.
 
-## Run the finished offline demo
+[Repository](https://github.com/frankwilz/329-PROJECT-STUDY-PLANNER) ·
+[Project report](docs/REPORT.md) · [Test cases and data](docs/TESTING.md) ·
+[Saved demo](docs/demo/report.html) · [AI usage disclosure](docs/AI_USAGE.md)
 
-Python 3.13 is recommended (tested with 3.13.7). From this repository:
+## Reproduce the demo
+
+Use Python 3.13. These steps need no Google account or API credentials.
 
 ```bash
+git clone https://github.com/frankwilz/329-PROJECT-STUDY-PLANNER.git
+cd 329-PROJECT-STUDY-PLANNER
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python main.py demo
+python -m pytest -q
 ```
 
-Open `output/demo/report.html` to jump between student scenarios, compare actions,
-and download calendar events. The command also writes
-JSON results, a text report, a persistent local calendar, and an importable `.ics`
-file for each student. On macOS: `open output/demo/report.html`.
+Open `output/demo/report.html` in a browser. On macOS, run
+`open output/demo/report.html`. Compare actions, see the calendar timeline, or
+download a study event. The demo writes JSON, HTML, local calendar files, and
+importable `.ics` files. Its fixed date of December 2, 2026 makes the scenarios
+reproducible. Use `python main.py demo --date YYYY-MM-DD` to move the sample dates
+together. The demo writes test calendars in its output directory.
 
-Direct dependencies are pinned. `requirements-lock.txt` records the complete
-tested environment if you want to reproduce the exact installed versions.
-
-| Scenario | Rest EU | Light EU | Intense EU | Selected action |
+| Scenario | Rest utility | Review utility | Intensive utility | Selected action |
 | --- | ---: | ---: | ---: | --- |
-| Struggling student | 13.21 | 10.74 | 16.35 | Intensive study, 5 hours |
-| Balanced student | 52.77 | 66.22 | 61.00 | Light review, 1 hour |
-| Advanced student | 86.53 | 73.30 | 49.59 | Rest day, 0 hours |
+| Struggling | 13.21 | 10.74 | **16.35** | Intensive study |
+| Balanced | 52.77 | **66.22** | 61.00 | Light review |
+| Advanced | **86.53** | 73.30 | 49.59 | Rest day |
 
-The demo also holds mastery, stress, deadline, and utility weights fixed and
-changes only concept difficulties. All-easy selects light review; all-hard
-selects intensive study. A separate replan changes an existing study event to a
-rest day after new observations are supplied. These are deterministic model
-comparisons, not a claim of measured learning outcomes.
+The balanced case reads the December 7 exam from the calendar and schedules
+review from 11 a.m. to noon, after the sample lecture. Two controlled examples
+hold mastery, stress, the deadline, and preferences fixed. Changing the concepts
+from all easy to all hard switches the recommendation from review to intensive
+study. Updated student observations can also switch an already scheduled study
+block to a rest day. These results use synthetic profiles and model predictions.
 
-## Plan for a student
+## Run an individual plan
 
-Copy an example JSON file and edit the exam date, exam time, concepts, mastery,
-stress, timezone, and available study hours. The example dates are fixed for the
-reproducible demo; use a future date for normal planning.
+To plan for a student, copy an example profile and set the course, exam date,
+exam time, concepts, mastery, stress, time zone, and study hours. Omit `--date`
+for current local time. A fixed `--date` runs a simulation using the opening time
+of the study window. Preview is the default, and `--write` saves a result.
 
 ```bash
-# Preview on a simulated day at 09:00. Does not change the calendar.
-python main.py plan --profile examples/balanced.json --date 2026-12-02
+# Preview with the sample commitments and an exam from the calendar.
+python main.py plan --profile examples/balanced.json --date 2026-12-02 \
+  --calendar-file examples/calendar.json --exam-event exam329
 
-# Include sample lecture/exam commitments and preview a conflict-free session.
-python main.py plan --profile examples/balanced.json --date 2026-12-02 --calendar-file examples/calendar.json
-
-# Save a study event to the local demo calendar.
-python main.py plan --profile examples/balanced.json --date 2026-12-02 --write
-
-# Read an exam date from the example calendar instead of the profile.
-python main.py exams --calendar-file examples/calendar.json --date 2026-12-02
-python main.py plan --profile examples/balanced.json --calendar-file examples/calendar.json --exam-event exam329 --date 2026-12-02
+# Save to a copy of the sample calendar.
+mkdir -p output/local-demo
+cp examples/calendar.json output/local-demo/calendar.json
+python main.py plan --profile examples/balanced.json --date 2026-12-02 \
+  --calendar-file output/local-demo/calendar.json --exam-event exam329 \
+  --output output/local-demo --write
 ```
 
-Without `--date`, planning uses the current time in the profile's timezone and
-does not schedule sessions in the past. `--date` is an explicit simulation
-override, starting at the configured opening of study hours. Normal output goes
-in `output/plan/`. Inspect `plan.json` to see all six joint outcome probabilities
-and their utilities for every action.
+Preview output goes to `output/plan/` by default. The JSON shows all six joint
+outcome probabilities and their utilities for each action. Rerun with updated
+observations to replace the planner's event for the same student, exam, and
+planning day. A rest event frees that planner study slot. For multiple exams,
+schedule in deadline order against the same calendar.
 
-Update the student's mastery, concept difficulties, or stress after a new quiz or
-check-in and run the same command again. With `--write`, the same student/course/
-exam/date event is replaced instead of duplicated. Rest replaces the planner's
-study block with a transparent all-day recovery note. Other commitments remain.
-For multiple exams, run each profile in deadline order against the same calendar;
-the later run respects sessions saved by the earlier one.
+## Use Google Calendar
 
-## Connect the real calendar API
-
-[Google Calendar setup](docs/GOOGLE_CALENDAR.md) explains desktop OAuth, exam
-event naming, and the actual API requests. After setup:
+Set up a Desktop OAuth client and authorize the app by following the
+[Google Calendar guide](docs/GOOGLE_CALENDAR.md). Then read exam events and preview
+or save a plan.
 
 ```bash
 python main.py google-auth
 python main.py exams --calendar google
-python main.py plan --profile examples/balanced.json --calendar google
-python main.py plan --profile examples/balanced.json --calendar google --write
+python main.py plan --profile examples/balanced.json --calendar google \
+  --exam-event YOUR_EVENT_ID
 ```
 
-Use your updated profile for these commands. Preview is the default; `--write`
-saves the event. Use `--exam-event EVENT_ID` to take the exam date from Google.
-`--calendar-id ID` targets a separate study calendar if desired. The offline demo
-uses a local adapter, not a live Google API call. The Google adapter is implemented
-and tested with mocked API responses; a live account connection still needs your
-OAuth credentials and consent.
+Add `--write` to save after inspecting the preview. Use `--calendar-id ID` for a
+specific calendar. Keep `credentials.json` and `token.json` local. They are
+excluded from Git.
 
-## Model, report, and checks
+## Original features and where to verify them
 
-```bash
-python main.py model             # Export every CPT to output/cpts/
-python main.py sensitivity       # Vary utility and a CPT parameter
-python -m pytest -q              # Model, scheduling, exports, API adapter
-```
+| Feature | Code | Evidence |
+| --- | --- | --- |
+| Three concepts, ten variables, handcrafted CPTs, built-in inference | [bayes_model.py](bayes_model.py) | [Network and CPT rationale](docs/MODEL.md), [full CPT exports](docs/cpts/) |
+| Rank rest, review, and intensive study by expected utility | [bayes_model.py](bayes_model.py), [planner.py](planner.py) | [Results](docs/demo/results.md), [joint outcomes](docs/demo/scenarios.json) |
+| Read exams and save a conflict-free session | [calendar_api.py](calendar_api.py), [main.py](main.py), [planner.py](planner.py) | [Input calendar](examples/calendar.json), [saved calendar](docs/demo/balanced/calendar.json) |
+| Adapt to different students and updated observations | [main.py](main.py), [planner.py](planner.py) | [Student profiles](examples/), [difficulty experiment](docs/demo/results.md), [replanning evidence](docs/demo/replanning.json) |
+| Explain and export the decision | [reports.py](reports.py), [report.css](assets/report.css) | [HTML demo](docs/demo/report.html), [calendar download](docs/demo/balanced/study_plan.ics) |
+| Test inference, scheduling, and calendar operations | [tests/](tests/), [examples/](examples/) | [Test inventory and criteria](docs/TESTING.md) |
 
-- [Model explanation](docs/MODEL.md): variables, DAG, CPT parameters, inference,
-  utility, a worked decision, and limitations.
-- [Project report](docs/REPORT.md): requirement mapping and design discussion.
-- [Demo walkthrough](docs/DEMO.md): a short presentation sequence.
-- [Lecture references](docs/REFERENCES.md): specific slide connections.
-- [AI usage disclosure](docs/AI_USAGE.md).
-- [Saved simulation results](docs/demo/results.md) and
-  [HTML comparison](docs/demo/report.html).
-- [Full CPTs](docs/cpts/) and [sensitivity results](docs/sensitivity.csv).
+Run `python main.py model` to export CPTs or `python main.py sensitivity` to
+reproduce the [parameter sweep](docs/sensitivity.csv). The
+[project report](docs/REPORT.md) discusses the results and limitations. The
+[walkthrough](docs/DEMO.md) shows the steps used in the feature presentation.
+The [references](docs/REFERENCES.md) cite the supplied course lecture material.
+Direct dependencies are pinned. `requirements-lock.txt` lists the full environment
+used for testing on Python 3.13 and macOS arm64.
 
-## Where the code is
+## Project and bug status
 
-| File | Purpose |
-| --- | --- |
-| `bayes_model.py` | Define variables/CPTs, query pgmpy, calculate expected utilities |
-| `planner.py` | Validate evidence, check availability, choose an action and allocate topics |
-| `calendar_api.py` | Local/Google calendars, exam input, idempotent event writes, ICS export |
-| `main.py` | Command-line entry point, scenario simulation, sensitivity comparison |
-| `reports.py` | Text, JSON, and HTML decision reports |
-| `examples/` | Three student profiles and a sample calendar |
-| `tests/` | Behavioral and numerical verification |
-
-This is a near-finished course project with a working offline demonstration.
-Before submission, review the CPT assumptions and utility weights, connect a
-Google account for the live API demonstration, fill in your student number
-in the report, and check your course's rules for acknowledging assistance. The
-remaining model limitations are stated in the report.
+The offline feature suite passes all 36 automated cases. The current release
+has no known failures in that tested workflow. The pinned pgmpy dependency emits
+an upstream `FutureWarning` during import. The installed Google Calendar client
+passes the read, insert, and update sequence against an offline test transport.
+Live read and write verification still needs a Desktop OAuth client and user
+consent. The selected calendar must contain the relevant commitments, and
+the model produces estimates from handcrafted probabilities.

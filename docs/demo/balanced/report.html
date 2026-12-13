@@ -6,11 +6,11 @@
   <title>Bayesian Study Planner</title>
   <style>:root {
   color-scheme: light;
-  --ink: #172d3e;
-  --muted: #4c6070;
-  --paper: #f3f5f2;
-  --line: #dce4e4;
-  --focus: #1e6b93;
+  --ink: #172e3c;
+  --muted: #435f69;
+  --paper: #f3f5f3;
+  --line: #dbe5e0;
+  --focus: #247974;
   font: 16px/1.5 system-ui, -apple-system, sans-serif;
 }
 
@@ -19,18 +19,37 @@ body { margin: 0; color: var(--ink); background: var(--paper); }
 p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.container { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+.container { width: min(1120px, calc(100% - 56px)); margin-inline: auto; }
+.skip-link { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 9px 15px; background: white; }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 
 .hero {
   color: white;
-  background-color: #16354a;
-  background-image: linear-gradient(90deg, #0c2234f5, #102d43b8 43%, #102d430c 83%), var(--campus-photo);
-  background-position: center, center 58%;
+  background-color: #18363f;
+  background-image: linear-gradient(#102934b0, transparent 110px),
+    linear-gradient(90deg, #0b2631f8, #123842b8 46%, #122e3920 84%), var(--campus-photo);
+  background-position: center, center, center 58%;
   background-size: cover;
 }
-.hero-inner { padding: clamp(60px, 10vw, 122px) 0 clamp(64px, 9vw, 108px); }
+.masthead {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ffffff55;
+}
+.masthead a { text-decoration: none; }
+.masthead a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.masthead a:focus-visible { outline-color: white; }
+.brand { display: flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 750; }
+.brand-mark { width: 14px; height: 14px; border: 2px solid #bce3d3; border-radius: 4px; }
+.masthead nav { display: flex; align-items: center; gap: clamp(9px, 2vw, 26px); }
+.masthead nav a { padding: 10px 0; font-size: .87rem; font-weight: 650; }
+.hero-inner { padding: clamp(44px, 7vw, 76px) 0 clamp(52px, 7vw, 76px); }
 .hero-label {
-  color: #e1eff2;
+  color: #d7f3e8;
   font-size: .78rem;
   font-weight: 750;
   letter-spacing: .14em;
@@ -38,12 +57,12 @@ a { color: inherit; }
 }
 h1 {
   margin: 14px 0 18px;
-  font-size: clamp(2.8rem, 7.4vw, 5.5rem);
+  font-size: clamp(2.65rem, 7vw, 5.3rem);
   font-weight: 760;
   letter-spacing: -.058em;
   line-height: .98;
 }
-.hero-intro { max-width: 400px; color: #f5f8fa; font-size: 1.06rem; }
+.hero-intro { max-width: 445px; color: #e9f6f2; font-size: 1.06rem; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .hero-link {
   display: inline-flex;
@@ -52,9 +71,9 @@ h1 {
   gap: 12px;
   padding: 10px 16px;
   border: 1px solid white;
-  border-radius: 8px;
-  background: white;
-  color: #173449;
+  border-radius: 10px;
+  background: #e4f5ed;
+  color: #183c36;
   font-weight: 680;
   text-decoration: none;
 }
@@ -62,15 +81,15 @@ h1 {
 .hero-link:hover { background-color: #e0eef5; color: #172d3e; }
 .hero-link:focus-visible { outline-color: white; }
 
-main.container { padding-top: 32px; }
+main.container { padding-top: 36px; }
 section, .plan-card { scroll-margin-top: 16px; }
 h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.035em; }
 .section-note { margin: -5px 0 18px; color: var(--muted); }
 .scenario-nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 14px;
+  margin-bottom: 26px;
 }
 .intense { --tint: #ffefe4; --accent: #8a3b21; }
 .light { --tint: #e9f2fc; --accent: #1e527d; }
@@ -78,22 +97,26 @@ h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.
 .scenario-link {
   display: grid;
   gap: 4px;
-  padding: 13px 16px;
+  padding: 16px 18px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 8px;
+  border-top: 3px solid var(--accent);
+  border-radius: 11px;
   background: white;
   text-decoration: none;
 }
 .scenario-link:hover { background: var(--tint); }
+.scenario-link strong { display: flex; justify-content: space-between; gap: 8px; }
 .scenario-link span { color: var(--accent); font-size: .86rem; }
+.shortcut-arrow { color: var(--muted); font-weight: 500; }
 .comparison-section { margin-top: 40px; }
+.difficulty-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.difficulty-grid .plan-body { grid-template-columns: 1fr; }
 
 .plan-card {
   overflow: hidden;
   margin-bottom: 18px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 17px;
   background: white;
   box-shadow: 0 3px 12px #172d3e09;
 }
@@ -104,7 +127,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 8px 16px;
-  padding: 20px 22px 13px;
+  padding: 20px 22px 15px;
 }
 .course { font-size: .81rem; color: var(--muted); }
 h3 { margin: 2px 0 0; font-size: clamp(1.24rem, 4vw, 1.65rem); letter-spacing: -.025em; }
@@ -122,21 +145,26 @@ h3 { margin: 2px 0 0; font-size: clamp(1.24rem, 4vw, 1.65rem); letter-spacing: -
   gap: 20px;
   padding: 0 22px 20px;
 }
-.recommendation { padding: 17px; border-radius: 8px; background: var(--tint); color: var(--accent); }
+.recommendation { padding: 19px; border-radius: 12px; background: var(--tint); color: var(--accent); }
 .field-label { font-weight: 680; font-size: .82rem; }
 .action-name { font-size: clamp(1.48rem, 4.5vw, 2rem); font-weight: 740; letter-spacing: -.035em; }
-.schedule { margin-top: 8px; font-weight: 700; }
+.schedule { margin-top: 8px; font-size: 1.07rem; font-weight: 720; }
 .schedule-note, .calendar-status { font-size: .85rem; }
 .calendar-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  margin: 11px 0 6px;
+  padding: 4px 12px;
+  border-radius: 7px;
+  color: white;
+  background: var(--accent);
   font-size: .85rem;
   font-weight: 680;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
+.calendar-link:hover { text-decoration: underline; }
 .calendar-status { display: block; }
 .metrics {
   display: grid;
@@ -144,7 +172,7 @@ h3 { margin: 2px 0 0; font-size: clamp(1.24rem, 4vw, 1.65rem); letter-spacing: -
   gap: 8px;
   margin: 0;
 }
-.metrics div { padding: 10px; background: #f2f5f5; border-radius: 7px; }
+.metrics div { padding: 11px; background: #f1f6f3; border-radius: 9px; }
 .metrics dt { font-size: .78rem; color: var(--muted); }
 .metrics dd { margin: 0; font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 720; font-variant-numeric: tabular-nums; }
 h4 { margin: 14px 0 3px; font-size: .88rem; }
@@ -171,13 +199,18 @@ summary {
 }
 summary:focus-visible { outline-offset: -4px; }
 summary:hover { background: #f2f6f8; }
+summary span { margin-left: .4rem; color: var(--muted); font-size: .78rem; font-weight: 450; }
 .comparison-body { padding: 0 22px 18px; font-size: .89rem; }
 .inputs { margin: 5px 0 10px; color: var(--muted); }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; min-width: 535px; border-collapse: collapse; text-align: left; font-size: .84rem; }
+table { width: 100%; min-width: 525px; border-collapse: collapse; text-align: left; font-size: .84rem; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 thead th { color: var(--muted); font-size: .79rem; }
 .selected { background: #eef5f7; }
+.probability { display: flex; align-items: center; gap: 8px; }
+.probability-track { width: clamp(24px, 8vw, 104px); height: 6px; border-radius: 5px; background: #dce8e4; }
+.probability-track i { display: block; height: 100%; border-radius: inherit; background: #2f7872; }
+.stress .probability-track i { background: #ac6549; }
 .row-pick {
   display: inline-block;
   margin-left: 6px;
@@ -185,6 +218,36 @@ thead th { color: var(--muted); font-size: .79rem; }
   font-size: .72rem;
   font-weight: 650;
 }
+.calendar-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: white;
+}
+.calendar-panel > div { padding: 20px 24px; }
+.panel-label { margin-bottom: 12px; color: var(--muted); font-size: .85rem; font-weight: 670; }
+.timeline { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 177px) 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px;
+  border-left: 3px solid #a5b5bd;
+  border-radius: 7px;
+  background: #f0f4f5;
+}
+.timeline li.new-event { border-left-color: #29867b; background: #e5f3ed; }
+.timeline-time { font-size: .86rem; font-weight: 680; }
+.timeline li div span { display: block; color: var(--muted); font-size: .8rem; }
+.calendar-exam { background: #edf5f1; }
+.calendar-exam > strong { font-size: 1.55rem; }
+.calendar-exam > p:not(.panel-label), .replanning-note { color: var(--muted); font-size: .9rem; }
+.panel-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 17px; font-size: .85rem; font-weight: 680; }
+.panel-links a, .replanning-note a { color: #205e53; text-underline-offset: 3px; }
+.replanning-note { margin-top: 12px; }
 footer { margin: 28px 0 0; padding-bottom: 28px; color: var(--muted); font-size: .83rem; }
 footer details { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 footer summary { padding-left: 0; }
@@ -193,14 +256,27 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
 @media (max-width: 670px) {
   .container { width: calc(100% - 32px); }
   .hero {
-    background-image: linear-gradient(90deg, #0c2234eb, #102d4385 67%, #102d4355), var(--campus-photo);
-    background-position: center, 57% center;
+    background-image: linear-gradient(#102934b0, transparent 110px),
+      linear-gradient(90deg, #0c2234eb, #102d4385 67%, #102d4355), var(--campus-photo);
+    background-position: center, center, 57% center;
   }
   .scenario-nav { grid-template-columns: 1fr; gap: 8px; }
-  .scenario-link { grid-template-columns: 1fr auto; align-items: center; }
+  .scenario-link { grid-template-columns: 1fr auto; align-items: center; padding: 12px; }
+  .shortcut-arrow { display: none; }
   .plan-body { grid-template-columns: 1fr; gap: 14px; }
+  .difficulty-grid, .calendar-panel { grid-template-columns: 1fr; gap: 0; }
   .plan-header, .plan-body, .comparison-body { padding-inline: 14px; }
   .plan-card summary { padding-inline: 14px; }
+  .calendar-panel > div { padding: 16px; }
+  .timeline li { grid-template-columns: minmax(0, 1fr); }
+  .probability-track { display: none; }
+}
+
+@media (max-width: 390px) {
+  .masthead { padding: 8px 0; }
+  .masthead nav a { padding: 3px 0; }
+  .scenario-link { grid-template-columns: 1fr; }
+  .metrics div { padding: 7px; }
 }
 
 @media print {
@@ -209,16 +285,22 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
   .hero { color: var(--ink); background: white; }
   .hero-inner { padding: 12px 0; }
   .hero-label, .hero-intro { color: var(--muted); }
-  .hero-links, .scenario-nav, .calendar-link { display: none; }
+  .masthead, .hero-links, .scenario-nav, .calendar-link { display: none; }
   h1 { font-size: 28pt; }
   .plan-card { break-inside: avoid; box-shadow: none; }
+  .difficulty-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#plans">Skip to study plans</a>
   <header class="hero" style="--campus-photo: url('../../../assets/campus-background.png')">
+    <div class="container masthead">
+      <a href="#" class="brand"><span class="brand-mark" aria-hidden="true"></span>Study Planner</a>
+      <nav aria-label="Report sections"></nav>
+    </div>
     <div class="container hero-inner">
-      <p class="hero-label">CPSC 329 · Study plan</p>
+      <p class="hero-label">CPSC 329 · Dec 2, 2026</p>
       <h1>Bayesian<br>Study Planner</h1>
       <p class="hero-intro">See what to schedule today and how it compares with the other options.</p>
       <div class="hero-links">
@@ -232,10 +314,11 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
       <h2 id="plans-title">Today's plan</h2>
 
 
+
       <article class="plan-card" id="scenario-1" aria-labelledby="scenario-1-title">
         <header class="plan-header">
           <div>
-            <p class="course">CPSC 329 · Dec 7, 2026</p>
+            <p class="course">CPSC 329 · Exam Dec 7, 2026</p>
             <h3 id="scenario-1-title">Balanced student</h3>
           </div>
           <span class="deadline">Exam in 5 days</span>
@@ -244,14 +327,14 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
           <div class="recommendation light">
             <p class="field-label">Recommended action</p>
             <p class="action-name">Light review</p>
-            <p class="schedule">9:00 AM–10:00 AM</p>
+            <p class="schedule">11:00 AM–12:00 PM</p>
             <p class="schedule-note">Dec 2, 2026 · America/Vancouver</p>
             <a class="calendar-link" href="study_plan.ics" download>Download calendar event <span aria-hidden="true">↓</span></a>
-
+            <span class="calendar-status">Saved to local calendar</span>
           </div>
           <div class="plan-details">
             <dl class="metrics">
-              <div><dt>Pass chance</dt><dd>71.6%</dd></div>
+              <div><dt>Predicted pass</dt><dd>71.6%</dd></div>
               <div><dt>High stress</dt><dd>3.6%</dd></div>
               <div><dt>Expected utility</dt><dd>66.22</dd></div>
             </dl>
@@ -260,7 +343,7 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
           </div>
         </div>
         <details open>
-          <summary id="scenario-1-compare">Compare all three actions</summary>
+          <summary id="scenario-1-compare">Compare action scores <span>3 actions</span></summary>
           <div class="comparison-body">
             <p>Light review has the highest expected utility among actions that fit today (66.22).</p>
             <p class="inputs">Current mastery: medium · Current stress:
@@ -274,20 +357,20 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
             <tbody>
             <tr class="">
               <th scope="row">Rest day</th>
-              <td>—</td><td>53.2%</td>
-              <td>0.3%</td>
+              <td>—</td><td><div class="probability pass"><span class="probability-track" aria-hidden="true"><i style="width:53.2%"></i></span><span>53.2%</span></div></td>
+              <td><div class="probability stress"><span class="probability-track" aria-hidden="true"><i style="width:0.3%"></i></span><span>0.3%</span></div></td>
               <td>52.77</td><td>Yes</td>
             </tr>
             <tr class="selected">
               <th scope="row">Light review<span class="row-pick">Chosen</span></th>
-              <td>1 hr</td><td>71.6%</td>
-              <td>3.6%</td>
+              <td>1 hr</td><td><div class="probability pass"><span class="probability-track" aria-hidden="true"><i style="width:71.6%"></i></span><span>71.6%</span></div></td>
+              <td><div class="probability stress"><span class="probability-track" aria-hidden="true"><i style="width:3.6%"></i></span><span>3.6%</span></div></td>
               <td>66.22</td><td>Yes</td>
             </tr>
             <tr class="">
               <th scope="row">Intensive study</th>
-              <td>5 hr</td><td>83.3%</td>
-              <td>42.1%</td>
+              <td>5 hr</td><td><div class="probability pass"><span class="probability-track" aria-hidden="true"><i style="width:83.3%"></i></span><span>83.3%</span></div></td>
+              <td><div class="probability stress"><span class="probability-track" aria-hidden="true"><i style="width:42.1%"></i></span><span>42.1%</span></div></td>
               <td>61.00</td><td>Yes</td>
             </tr></tbody>
           </table>
@@ -296,6 +379,7 @@ footer details p { max-width: 640px; padding-bottom: 12px; }
         </details>
       </article>
     </section>
+
 
     <footer>
       <details>

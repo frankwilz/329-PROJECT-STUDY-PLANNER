@@ -7,7 +7,7 @@ Action           Hours   P(pass)   P(high stress)   Expected utility   Fits
   intense          5     83.3%           42.1%              61.00   yes
 
 Light review has the highest expected utility among actions that fit today (66.22).
-{"dateTime": "2026-12-02T09:00:00-07:00", "timeZone": "America/Vancouver"}
+{"dateTime": "2026-12-02T11:00:00-07:00", "timeZone": "America/Vancouver"}
   Bayesian networks: 30 minutes
   Search algorithms: 15 minutes
   Expected utility: 15 minutes
